@@ -1,0 +1,92 @@
+:root {
+  color: #1c1915;
+  background: #e7efe6;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  line-height: 1.45;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+button, input {
+  font: inherit;
+}
+
+button {
+  background: #1f4d3a;
+  color: #f6f3ea;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+}
+
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+button.ghost {
+  background: transparent;
+  color: #1f4d3a;
+  border: 1px solid #1f4d3a;
+}
+
+.shell { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+
+header { display: flex; justify-content: space-between; gap: 1rem; align-items: end; }
+
+h1 { font-size: 2.4rem; line-height: 1; margin: 0; letter-spacing: -0.03em; }
+
+.lede { max-width: 38rem; }
+
+.mark {
+  display: inline-block;
+  background: #1f4d3a;
+  color: #f3e2b3;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.panel {
+  background: #f7f4ec;
+  border: 1px solid #d5d0c4;
+  border-radius: 18px;
+  padding: 1rem 1.1rem;
+  margin-top: 1rem;
+}
+
+.row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+
+label { display: grid; gap: 0.25rem; font-size: 0.95rem; }
+
+input, select {
+  border: 1px solid #c9c2b2;
+  background: white;
+  border-radius: 10px;
+  padding: 0.45rem 0.6rem;
+  min-width: 12rem;
+}
+
+.tabs { display: flex; gap: 0.5rem; margin-top: 1.25rem; }
+
+.tabs button[aria-selected="true"] { background: #c4a15a; color: #1c1915; }
+
+.card { display: grid; gap: 0.4rem; padding: 0.8rem 0; border-top: 1px solid #e4dece; }
+
+.error {
+  background: #f8e6df;
+  border: 1px solid #e2b2a2;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+}
+
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; word-break: break-all; }
+
+.wallets { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+.wallets button { display: flex; gap: 0.4rem; align-items: center; }
+
+.wallets img { width: 1.1rem; height: 1.1rem; }

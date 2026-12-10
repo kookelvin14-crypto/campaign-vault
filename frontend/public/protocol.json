@@ -1,0 +1,10 @@
+{
+  "network": "preprod",
+  "campaignAddress": "",
+  "identityPolicyId": "",
+  "feeAddress": "",
+  "feeBps": 150,
+  "settingsPolicyId": "",
+  "settingsTokenName": "73657474696e6773",
+  "settingsAddress": ""
+}
