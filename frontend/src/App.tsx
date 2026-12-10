@@ -521,7 +521,7 @@ export function App() {
       </main>
 
       <footer className="shell footer">
-        <a href="https://x.com/ledumkelvin">Kelvin (@ledumkelvin), Founder & Builder</a>
+        <a href="https://x.com/ledumkelvin">Frederick Koo (@ledumkelvin), Founder & Builder</a>
       </footer>
 
       {toast && (

@@ -2,7 +2,7 @@
 
 Brands pay creators for campaigns without handing over the budget on trust. CampaignVault locks the reward on Cardano. An approver releases each milestone, the creator claims, and a 1.5% protocol fee is paid on the claim. After the deadline, unclaimed ADA returns to the brand.
 
-**Team:** [Kelvin (@ledumkelvin), Founder & Builder](https://x.com/ledumkelvin). GitHub: [@kookelvin14-crypto](https://github.com/kookelvin14-crypto).
+**Team:** [Frederick Koo (@ledumkelvin), Founder & Builder](https://x.com/ledumkelvin). GitHub: [@kookelvin14-crypto](https://github.com/kookelvin14-crypto).
 
 The repository was scaffolded with [cardano-init](https://github.com/input-output-hk/cardano-init) (`--contracts-library`, Aiken, MeshJS, Yaci DevKit). The gift-card example from that scaffold is still built and tested. CampaignVault is the protocol added on top. What came from the scaffold, and what was written for this hackathon, is listed under [Pre-existing and open-source components](#pre-existing-and-open-source-components).
 
@@ -176,4 +176,4 @@ Open-source libraries used as published:
 
 ## Team
 
-[Kelvin (@ledumkelvin), Founder & Builder](https://x.com/ledumkelvin). GitHub: [@kookelvin14-crypto](https://github.com/kookelvin14-crypto). Solo entry.
+[Frederick Koo (@ledumkelvin), Founder & Builder](https://x.com/ledumkelvin). GitHub: [@kookelvin14-crypto](https://github.com/kookelvin14-crypto). Solo entry.
