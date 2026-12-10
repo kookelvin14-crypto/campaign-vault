@@ -112,9 +112,9 @@ npm install
 npm run build
 ```
 
-The site is `frontend/dist`. `public/protocol.json` is copied into the build, so the preprod script address and fee address travel with it. `VITE_*` variables are read at build time. Leave them unset to read preprod through public Koios. Set `VITE_BLOCKFROST_PROJECT_ID` and `VITE_PROVIDER=blockfrost` if you prefer Blockfrost. Those values end up in the JavaScript bundle.
+The site is `frontend/dist`. `public/protocol.json` is copied into the build, so the preprod script address and fee address travel with it. `VITE_*` variables are read at build time. Leave them unset and a production build calls `https://preprod.koios.rest/api/v1/` directly. Public Koios allows that from the browser. Set `VITE_KOIOS_URL` to use a different Koios base. Set `VITE_BLOCKFROST_PROJECT_ID` and `VITE_PROVIDER=blockfrost` if you prefer Blockfrost. Those values end up in the JavaScript bundle.
 
-On Vercel, set the project root to `frontend`, the framework to Vite, and the output directory to `dist`. The build compiles `../off-chain`, which is present when Vercel clones the whole repository. `frontend/vercel.json` proxies `/koios` to `https://preprod.koios.rest` so the browser is not blocked by CORS. The same proxy is configured for `vite dev` and `vite preview`.
+On a static host such as Vercel or Render, set the project root to `frontend`, the framework to Vite, and the output directory to `dist`. The build compiles `../off-chain`, which is present when the host clones the whole repository. A `/koios` rewrite is optional. `frontend/vercel.json` and the Vite dev server both proxy `/koios` to Koios, and `vite dev` still uses that proxy. A production build does not need the rewrite.
 
 ## Preprod
 

@@ -69,8 +69,14 @@ function readProvider() {
     }
     return new BlockfrostProvider(blockfrost);
   }
-  // Browser calls go through /koios so a static host can proxy Koios without CORS.
-  const base = typeof window === "undefined" ? "https://preprod.koios.rest/api/v1/" : `${window.location.origin}/koios/`;
+  // VITE_KOIOS_URL overrides the base. Dev uses the Vite /koios proxy.
+  // A production build calls public Koios directly; a /koios rewrite is optional.
+  const configured = (env.VITE_KOIOS_URL ?? "").trim();
+  const base = configured
+    ? (configured.endsWith("/") ? configured : `${configured}/`)
+    : import.meta.env.DEV
+      ? `${window.location.origin}/koios/`
+      : "https://preprod.koios.rest/api/v1/";
   const provider = new KoiosProvider(base as "preprod", koios);
   if (!koios) {
     const client = provider as unknown as { _axiosInstance?: { defaults: { headers: Record<string, unknown> } } };
