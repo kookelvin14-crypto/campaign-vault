@@ -7,12 +7,15 @@ import {
   KoiosProvider,
   MeshWallet,
   output,
+  resolveScriptHash,
   TxBuilder,
+  type IFetcher,
   type NetworkInput,
 } from "@meshsdk/core";
 
-import { compileCampaignScripts } from "./campaign.js";
-import { launchSettings, settingsRefFor } from "./settings.js";
+import { LANGUAGE_VERSION } from "./contract.js";
+import { CampaignVault, compileCampaignScripts } from "./campaign.js";
+import { chainTime, launchSettings, settingsRefFor } from "./settings.js";
 
 // Publish CampaignVault on Cardano preprod.
 //
@@ -25,6 +28,7 @@ import { launchSettings, settingsRefFor } from "./settings.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const mnemonicPath = resolve(root, "secrets/preprod.mnemonic");
+const settingsPath = resolve(root, "secrets/settings.json");
 const protocolPath = resolve(root, "frontend/public/protocol.json");
 
 function mnemonic(): string[] {
@@ -45,7 +49,22 @@ function providerFromEnv() {
   ).trim();
   if (blockfrost) return new BlockfrostProvider(blockfrost);
   const koios = (process.env.KOIOS_TOKEN ?? "").trim();
-  return new KoiosProvider("preprod", koios);
+  const provider = koios ? new KoiosProvider("preprod", koios) : new KoiosProvider("preprod");
+  // Campaign builders ask for Blockfrost's `blocks/latest`. Koios serves `/tip`.
+  const originalGet = provider.get.bind(provider);
+  provider.get = async (url: string) => {
+    if (url === "blocks/latest" || url.endsWith("/blocks/latest")) {
+      const tip = await originalGet("tip");
+      const row = (Array.isArray(tip) ? tip[0] : tip) as {
+        block_time?: number;
+        abs_slot?: number;
+        block_no?: number;
+      };
+      return { time: Number(row.block_time), slot: Number(row.abs_slot), height: Number(row.block_no) };
+    }
+    return originalGet(url);
+  };
+  return provider;
 }
 
 async function waitForPublish(
@@ -99,11 +118,29 @@ async function main(): Promise<void> {
     return;
   }
 
-  const launch = await launchSettings({ provider, wallet, network, applyDelay: 0 });
-  await launch.built.sign();
-  await launch.built.submit();
-  await waitForPublish(provider, launch.built.txHash);
-  const settings = settingsRefFor(launch.deployment, 0);
+  await splitFunding(provider, wallet, address, network);
+
+  const saved = loadSettings();
+  let settingsTx: string;
+  let deployment: Parameters<typeof settingsRefFor>[0];
+  if (saved) {
+    deployment = saved.deployment;
+    settingsTx = saved.settingsTx;
+    console.log(`Reusing Settings from ${settingsTx}`);
+  } else {
+    const launch = await launchSettings({ provider, wallet, network, applyDelay: 0 });
+    await launch.built.sign();
+    await launch.built.submit();
+    await waitForPublish(provider, launch.built.txHash);
+    deployment = launch.deployment;
+    settingsTx = launch.built.txHash;
+    writeFileSync(
+      settingsPath,
+      `${JSON.stringify({ ...deployment, settingsTx }, null, 2)}\n`,
+      { mode: 0o600 },
+    );
+  }
+  const settings = settingsRefFor(deployment, 0);
   const scripts = compileCampaignScripts({
     settings,
     feeAddress: address,
@@ -114,14 +151,14 @@ async function main(): Promise<void> {
   const published = await builder.build(
     [
       output({
-        address,
-        value: { lovelace: 15_000_000n },
+        address: scripts.campaignAddress,
+        value: { lovelace: 30_000_000n },
         scriptRef: { code: scripts.campaignScript, version: "V3" },
         label: "campaign-script",
       }),
       output({
-        address,
-        value: { lovelace: 15_000_000n },
+        address: scripts.campaignAddress,
+        value: { lovelace: 30_000_000n },
         scriptRef: { code: scripts.identityScript, version: "V3" },
         label: "identity-script",
       }),
@@ -132,20 +169,129 @@ async function main(): Promise<void> {
   await published.submit();
   await waitForPublish(provider, published.txHash);
 
-  const protocol = {
+  const protocol: Record<string, unknown> = {
     network: "preprod",
     campaignAddress: scripts.campaignAddress,
+    campaignScriptHash: resolveScriptHash(scripts.campaignScript, LANGUAGE_VERSION),
     identityPolicyId: scripts.identityPolicyId,
     feeAddress: address,
     feeBps: 150,
     settingsPolicyId: settings.policyId,
     settingsTokenName: settings.tokenName,
     settingsAddress: settings.address,
+    settingsTx,
     referenceTx: published.txHash,
   };
+  writeProtocol(protocol);
+  console.log(JSON.stringify(protocol, null, 2));
+
+  const smoke = await smokeCampaign({ provider, wallet, network, address, settings, scripts });
+  Object.assign(protocol, smoke);
+  writeProtocol(protocol);
+  console.log(JSON.stringify(smoke, null, 2));
+}
+
+function loadSettings(): {
+  deployment: Parameters<typeof settingsRefFor>[0];
+  settingsTx: string;
+} | null {
+  if (!existsSync(settingsPath)) return null;
+  const raw = JSON.parse(readFileSync(settingsPath, "utf8")) as {
+    seedUtxo: { txHash: string; outputIndex: number };
+    authKeyHash: string;
+    applyDelay: number;
+    settingsTx: string;
+  };
+  return { deployment: raw, settingsTx: raw.settingsTx };
+}
+
+function writeProtocol(protocol: Record<string, unknown>): void {
   mkdirSync(dirname(protocolPath), { recursive: true });
   writeFileSync(protocolPath, `${JSON.stringify(protocol, null, 2)}\n`);
-  console.log(JSON.stringify(protocol, null, 2));
+}
+
+async function splitFunding(
+  provider: IFetcher & { fetchAddressUTxOs(address: string): Promise<unknown[]> },
+  wallet: MeshWallet,
+  address: string,
+  network: NetworkInput,
+): Promise<void> {
+  const utxos = await provider.fetchAddressUTxOs(address);
+  if (utxos.length >= 3) return;
+  const builder = new TxBuilder({ network, provider });
+  const built = await builder.build(
+    [
+      output({ address, value: { lovelace: 5_000_000n }, label: "collateral" }),
+      output({ address, value: { lovelace: 40_000_000n }, label: "seed" }),
+      output({ address, value: { lovelace: 40_000_000n }, label: "pay" }),
+    ],
+    { payer: wallet },
+  );
+  await built.sign();
+  await built.submit();
+  await waitForPublish(provider, built.txHash);
+  console.log(`Split the funding UTxO: ${built.txHash}`);
+}
+
+async function smokeCampaign(input: {
+  provider: IFetcher & { fetchUTxOs(txHash: string): Promise<unknown[]> };
+  wallet: MeshWallet;
+  network: NetworkInput;
+  address: string;
+  settings: { policyId: string; tokenName: string; address: string };
+  scripts: { campaignAddress: string };
+}): Promise<Record<string, string>> {
+  const vault = new CampaignVault({
+    provider: input.provider as never,
+    network: input.network,
+    wallet: input.wallet,
+    settings: input.settings,
+    feeAddress: input.address,
+    feeBps: 150,
+    networkId: 0,
+  });
+  const deadline = (await chainTime(input.provider)) + 60 * 60 * 1000;
+  const created = await vault.createCampaign({
+    deadline,
+    approverAddress: input.address,
+    lovelace: 250_000_000n,
+    brandAddress: input.address,
+  });
+  await created.sign();
+  await created.submit();
+  await waitForPublish(input.provider, created.txHash);
+
+  const pool = (await vault.list()).find((row) => row.state.kind === "pool");
+  if (!pool) throw new Error("The smoke-test campaign pool was not found.");
+  const added = await vault.addCreator(pool, {
+    creatorAddress: input.address,
+    lovelace: 200_000_000n,
+    brandAddress: input.address,
+  });
+  await added.sign();
+  await added.submit();
+  await waitForPublish(input.provider, added.txHash);
+
+  const allocation = (await vault.list()).find((row) => row.state.kind === "allocation");
+  if (!allocation) throw new Error("The smoke-test allocation was not found.");
+  const approved = await vault.approve(allocation, input.address);
+  await approved.sign();
+  await approved.submit();
+  await waitForPublish(input.provider, approved.txHash);
+
+  const approvedUtxo = (await vault.list()).find((row) => row.state.kind === "allocation");
+  if (!approvedUtxo) throw new Error("The approved allocation was not found.");
+  const claimed = await vault.claim(approvedUtxo, input.address);
+  await claimed.sign();
+  await claimed.submit();
+  await waitForPublish(input.provider, claimed.txHash);
+
+  return {
+    smokeCreateTx: created.txHash,
+    smokeAddTx: added.txHash,
+    smokeApproveTx: approved.txHash,
+    smokeClaimTx: claimed.txHash,
+  };
 }
 
 main().catch((err: unknown) => {

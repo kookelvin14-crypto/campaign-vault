@@ -1,10 +1,17 @@
 {
   "network": "preprod",
-  "campaignAddress": "",
-  "identityPolicyId": "",
-  "feeAddress": "",
+  "campaignAddress": "addr_test1wr7d93ppaa7mhwk4ltnw5w9r4u2qprmkwk562mxqtne7dvs02w5xa",
+  "campaignScriptHash": "fcd2c421ef7dbbbad5fae6ea38a3af14008f7675a9a56cc05cf3e6b2",
+  "identityPolicyId": "c4e947036668d96c46bfb9bd1ea3d1b797fcd5026e04f7337656f280",
+  "feeAddress": "addr_test1qqs7z2whupymewp2fzc6kj39slrgc9256kz204dtsykykkuxvclfdvj6yguj5qxjjf5jhwdz52uj3gwcjh4reef3pmrqmz8rx9",
   "feeBps": 150,
-  "settingsPolicyId": "",
+  "settingsPolicyId": "1f1b0682a3984cfbad5c5c92d64e0797386d5172de2db1c8cae02008",
   "settingsTokenName": "73657474696e6773",
-  "settingsAddress": ""
+  "settingsAddress": "addr_test1wq03kp5z5wvye7adt3wf94jwq7tnsm23wt0zmvwgetszqzq66zl3s",
+  "settingsTx": "db34195873e7a552395d951666eae405fdebcfc5d142b7495452fdc712d22eec",
+  "referenceTx": "62668bc847c51b08ff4db105341d3356be71626145f58925a30434b0ca6b03c0",
+  "smokeCreateTx": "4a4bb5acf9d266e8c57ac85ff7b25b0e1c0d1d0a8037bbeed8f7df72d7fae31b",
+  "smokeAddTx": "76fb35cf668da958719d068859be99eb464cf1236984aed11fc40a062ec8bf3d",
+  "smokeApproveTx": "f8192e3d1a1f351868cc3212ba33a0b27ca2f3a74ca389d77c48eac68a6cf8ac",
+  "smokeClaimTx": "c949a64f260247a852c83152fac1cf1506f7b794f7bb5b55d89efacba5fbcd4d"
 }

@@ -82,17 +82,28 @@ Open the printed local URL. Connect a CIP-30 wallet on **preprod**. The Brand ta
 
 ### Preprod
 
-`just deploy-preprod` creates `secrets/preprod.mnemonic` (gitignored) if it does not exist, prints the funding address, and stops when the balance is under 20 ADA. After the address holds at least 20 test ADA, the same command launches the Settings instance, applies the campaign parameters (1.5% fee, fee paid to that address), and locks both scripts in reference outputs. It writes `frontend/public/protocol.json` with the script address and policy id.
+`just deploy-preprod` reads `secrets/preprod.mnemonic` (gitignored), uses public Koios when no Blockfrost key is set, and writes [frontend/public/protocol.json](frontend/public/protocol.json). The fee is 150 basis points, paid to the operator address below. The same command then locked 250 tADA, added a 200 tADA creator allocation, approved it, and claimed it.
 
-The public faucet at `faucet.preprod.world.dev.cardano.org` rejected an unauthenticated request (`FaucetWebErrorInvalidApiKey`), and the Cardano docs faucet is behind a captcha, so this environment could not fund the wallet.
+| What | Value |
+| --- | --- |
+| Operator / fee address | [`addr_test1qqs7z2whupymewp2fzc6kj39slrgc9256kz204dtsykykkuxvclfdvj6yguj5qxjjf5jhwdz52uj3gwcjh4reef3pmrqmz8rx9`](https://preprod.cardanoscan.io/address/addr_test1qqs7z2whupymewp2fzc6kj39slrgc9256kz204dtsykykkuxvclfdvj6yguj5qxjjf5jhwdz52uj3gwcjh4reef3pmrqmz8rx9) |
+| Settings script hash and policy id | [`1f1b0682a3984cfbad5c5c92d64e0797386d5172de2db1c8cae02008`](https://preprod.cardanoscan.io/tokenPolicy/1f1b0682a3984cfbad5c5c92d64e0797386d5172de2db1c8cae02008) |
+| Settings script address | [`addr_test1wq03kp5z5wvye7adt3wf94jwq7tnsm23wt0zmvwgetszqzq66zl3s`](https://preprod.cardanoscan.io/address/addr_test1wq03kp5z5wvye7adt3wf94jwq7tnsm23wt0zmvwgetszqzq66zl3s) |
+| Settings token name | `73657474696e6773` (`settings`) |
+| Campaign script hash | `fcd2c421ef7dbbbad5fae6ea38a3af14008f7675a9a56cc05cf3e6b2` |
+| Campaign script address | [`addr_test1wr7d93ppaa7mhwk4ltnw5w9r4u2qprmkwk562mxqtne7dvs02w5xa`](https://preprod.cardanoscan.io/address/addr_test1wr7d93ppaa7mhwk4ltnw5w9r4u2qprmkwk562mxqtne7dvs02w5xa) |
+| Identity policy id (receipt and campaign NFT) | [`c4e947036668d96c46bfb9bd1ea3d1b797fcd5026e04f7337656f280`](https://preprod.cardanoscan.io/tokenPolicy/c4e947036668d96c46bfb9bd1ea3d1b797fcd5026e04f7337656f280) |
 
-**Funding address (preprod):**
+The Settings validator is one script, so its hash and its NFT policy id are the same. The identity policy id is the hash of the minting policy reference script.
 
-```
-addr_test1qqs7z2whupymewp2fzc6kj39slrgc9256kz204dtsykykkuxvclfdvj6yguj5qxjjf5jhwdz52uj3gwcjh4reef3pmrqmz8rx9
-```
-
-Script address and policy id are not fixed until that command runs, because the campaign script is parameterized by the Settings NFT and the identity policy is parameterized by the campaign script hash. Fund the address, run `just deploy-preprod`, and the command prints both identifiers and records them in `frontend/public/protocol.json`.
+| Transaction | Hash |
+| --- | --- |
+| Settings launch | [`db34195873e7a552395d951666eae405fdebcfc5d142b7495452fdc712d22eec`](https://preprod.cardanoscan.io/transaction/db34195873e7a552395d951666eae405fdebcfc5d142b7495452fdc712d22eec) |
+| Reference scripts (campaign hash `fcd2c421…`, identity policy `c4e94703…`, 30 tADA each) | [`62668bc847c51b08ff4db105341d3356be71626145f58925a30434b0ca6b03c0`](https://preprod.cardanoscan.io/transaction/62668bc847c51b08ff4db105341d3356be71626145f58925a30434b0ca6b03c0) |
+| Smoke: lock 250 tADA | [`4a4bb5acf9d266e8c57ac85ff7b25b0e1c0d1d0a8037bbeed8f7df72d7fae31b`](https://preprod.cardanoscan.io/transaction/4a4bb5acf9d266e8c57ac85ff7b25b0e1c0d1d0a8037bbeed8f7df72d7fae31b) |
+| Smoke: add creator, 200 tADA | [`76fb35cf668da958719d068859be99eb464cf1236984aed11fc40a062ec8bf3d`](https://preprod.cardanoscan.io/transaction/76fb35cf668da958719d068859be99eb464cf1236984aed11fc40a062ec8bf3d) |
+| Smoke: approve | [`f8192e3d1a1f351868cc3212ba33a0b27ca2f3a74ca389d77c48eac68a6cf8ac`](https://preprod.cardanoscan.io/transaction/f8192e3d1a1f351868cc3212ba33a0b27ca2f3a74ca389d77c48eac68a6cf8ac) |
+| Smoke: claim, 1.5% fee | [`c949a64f260247a852c83152fac1cf1506f7b794f7bb5b55d89efacba5fbcd4d`](https://preprod.cardanoscan.io/transaction/c949a64f260247a852c83152fac1cf1506f7b794f7bb5b55d89efacba5fbcd4d) |
 
 ## Security notes
 
