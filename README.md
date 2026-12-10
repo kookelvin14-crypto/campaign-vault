@@ -4,7 +4,7 @@ Brands pay creators for campaigns without handing over the budget on trust. Camp
 
 **Team:** [Kelvin (@ledumkelvin), Founder & Builder](https://x.com/ledumkelvin). GitHub: [@kookelvin14-crypto](https://github.com/kookelvin14-crypto).
 
-The repository was scaffolded with [cardano-init](https://github.com/input-output-hk/cardano-init) (`--contracts-library`, Aiken, MeshJS, Yaci DevKit). The gift-card example from that scaffold is still built and tested. CampaignVault is the protocol added on top.
+The repository was scaffolded with [cardano-init](https://github.com/input-output-hk/cardano-init) (`--contracts-library`, Aiken, MeshJS, Yaci DevKit). The gift-card example from that scaffold is still built and tested. CampaignVault is the protocol added on top. What came from the scaffold, and what was written for this hackathon, is listed under [Pre-existing and open-source components](#pre-existing-and-open-source-components).
 
 ![Browse campaigns on preprod](docs/browse.png)
 
@@ -41,7 +41,7 @@ campaign-vault/
 ├── frontend/     Vite app for preprod
 ├── devnet/       Yaci DevKit smoke test from the scaffold
 ├── blueprint/    CIP-57 plutus.json
-├── docs/         Frontend screenshots
+├── docs/         Frontend screenshots and the pitch PDF
 └── spec/         gift card and campaign-vault.md
 ```
 
@@ -143,9 +143,29 @@ The Settings validator is one script, so its hash and its NFT policy id are the 
 
 The same record is in [frontend/public/protocol.json](frontend/public/protocol.json).
 
-## Business model
+## Pitch & business model
 
-The protocol is paid when a creator is paid, not when funds are locked and not when they are refunded. At 1.5%, a campaign that pays out 100,000 ADA earns 1,500 ADA. Brands cannot redirect the fee: the address is a script parameter.
+The pitch is [docs/CampaignVault_Pitch.pdf](docs/CampaignVault_Pitch.pdf). CampaignVault charges a 1.5% protocol fee on each creator claim and no fee on refunds. The fee address is a script parameter, so a brand cannot redirect it.
+
+## Pre-existing and open-source components
+
+The first commit is an unmodified [cardano-init](https://github.com/input-output-hk/cardano-init) scaffold. That includes the gift-card example (`on-chain/validators/giftcard.ak`, the gift-card bindings and tests under `off-chain/`, and `spec/giftcard.md`), the Yaci DevKit smoke test under `devnet/`, and generated config such as the root `.env`.
+
+Open-source libraries used as published:
+
+- [contracts-library](https://github.com/input-output-hk/contracts-library): `contracts-library-aiken` v0.1.0 on chain, and `@contracts-library/meshjs` 0.2.0 off chain. CampaignVault calls `is_authorized` and `protocol_settings`; the Settings validator itself is the library's.
+- [MeshJS](https://meshjs.dev/) `@meshsdk/core` 2.0.1, for transaction building in the off-chain package and the frontend.
+- Aiken standard library `aiken-lang/stdlib` v4.0.0, and `aiken-lang/fuzz` v3.0.0 for the property tests.
+- [Yaci DevKit](https://github.com/bloxbean/yaci-devkit) 0.12, for the local devnet and the integration tests.
+- Frontend: [Vite](https://vite.dev/) 6, [React](https://react.dev/) 18, TypeScript, and `@vitejs/plugin-react`. `buffer`, `crypto-browserify`, `stream-browserify`, and `events` let Mesh run in the browser. Off-chain tests use Vitest. Hashing uses `@noble/hashes`.
+
+## New work in this hackathon
+
+- The CampaignVault spend validator and the identity minting policy (`on-chain/validators/campaign.ak` and `on-chain/lib/vault/`).
+- Their tests: Aiken unit tests, Aiken property tests, and the Yaci devnet end-to-end test that locks, approves, claims with the fee, and refunds after the deadline.
+- The MeshJS off-chain code that builds those transactions (`off-chain/src/campaign.ts` and its unit tests).
+- The preprod deploy script (`off-chain/src/deploy-preprod.ts`).
+- The frontend (`frontend/`), including browse, brand, and creator flows against preprod.
 
 ## Roadmap
 
